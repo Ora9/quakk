@@ -11,7 +11,8 @@ members = [
     "crates/quakk",
     "crates/quakk_cli",
     # "crates/quakk_audio",
-    "crates/quakk_app"]
+    # "crates/quakk_app"]
+]
 default-members = ["crates/quakk_cli"]
 
 [workspace.lints.rust]

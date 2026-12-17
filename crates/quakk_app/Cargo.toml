@@ -11,13 +11,15 @@ edition.workspace = true
 # gpui-component = "0.5.1"
 # gpui-component-assets = "0.5.1"
 
-gpui = { git = "https://github.com/zed-industries/zed" }
-gpui_platform = { git = "https://github.com/zed-industries/zed", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+gpui = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
 # gpui_web = { git = "https://github.com/zed-industries/zed" }
 # gpui_macros = { git = "https://github.com/zed-industries/zed" }
 
-gpui-component = { git = "https://github.com/longbridge/gpui-component" }
-gpui-component-assets = { git = "https://github.com/longbridge/gpui-component" }
+
+
+# gpui-component = { git = "https://github.com/longbridge/gpui-component" }
+# gpui-component-assets = { git = "https://github.com/longbridge/gpui-component" }
 
 [lints]
 workspace = true

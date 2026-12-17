@@ -1,59 +1,31 @@
-use std::{rc::Rc, sync::Mutex};
+struct Graph;
 
-mod id;
-pub use id::*;
+trait Value {}
+struct ValueBox<T: Value>(Box<T>);
 
-mod data;
-pub use data::*;
+trait NodeOutput {
+    type OutId;
 
-mod node;
-pub use node::*;
-
-mod graph;
-pub use graph::*;
-
-mod fold;
-pub use fold::*;
-
-pub struct Quakk {
-    graph: Rc<Mutex<Graph>>,
+    fn evaluate(out_id: Self::OutId) -> impl Value;
 }
 
-impl Default for Quakk {
-    fn default() -> Self {
-        Self {
-            graph: Rc::new(Mutex::new(Graph::new())),
+struct Number(f64);
+
+impl Value for Number {}
+
+struct SplitNode;
+enum SplitOutId {
+    OutA,
+    OutB,
+}
+
+impl NodeOutput for SplitNode {
+    type OutId = SplitOutId;
+
+    fn evaluate(out_id: Self::OutId) -> impl Value {
+        match out_id {
+            SplitOutId::OutA => Number(56.5),
+            SplitOutId::OutB => Number(0.0005),
         }
-    }
-}
-
-impl Quakk {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn graph<R>(&self, reader: impl FnOnce(&Graph) -> R) -> R {
-        let graph = self
-            .graph
-            .lock()
-            .expect("the graph has been poisoned, who was it ?!");
-
-        reader(&graph)
-    }
-
-    pub fn graph_mut<R>(&mut self, writer: impl FnOnce(&mut Graph) -> R) -> R {
-        let mut graph = self
-            .graph
-            .lock()
-            .expect("the graph has been poisoned, who was it ?!");
-
-        writer(&mut graph)
-    }
-
-    pub fn fold_for(&self, port_label: impl Into<PortLabel>) -> Result<Data, anyhow::Error> {
-        let main_function = self.graph(|graph| graph.main_function_id());
-
-        let lasy_fold = LasyFold::new(self.graph.clone(), main_function.into());
-        lasy_fold.get_in(port_label)
     }
 }
