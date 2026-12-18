@@ -4,8 +4,12 @@
 //     text::{TextConstant, TextSplit},
 // };
 
+use quakk::{Node, Number, SplitNode, SplitNodeOutA};
+
 fn main() -> Result<(), anyhow::Error> {
-    // let mut qk = Quakk::new();
+    let split = SplitNode { x: Number(5.2) };
+
+    split.evaluate::<SplitNodeOutA>(Number(0.2));
 
     // qk.graph_mut(|graph| {
     // let patate = graph.insert_function(FunctionDef {

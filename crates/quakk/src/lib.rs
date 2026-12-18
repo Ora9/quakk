@@ -1,31 +1,47 @@
-struct Graph;
+use std::fmt::Debug;
 
-trait Value {}
-struct ValueBox<T: Value>(Box<T>);
+pub trait ValueType: Debug {}
+pub struct ValueBox<T: ValueType>(Box<T>);
 
-trait NodeOutput {
-    type OutId;
+#[derive(Debug)]
+pub struct Number(pub f64);
+impl ValueType for Number {}
 
-    fn evaluate(out_id: Self::OutId) -> impl Value;
+pub trait Node: Debug {
+    fn evaluate<T: NodeEvaluate<Node = Self>>(&self, lasy: Number) -> Number {
+        T::evaluate(self, lasy)
+    }
 }
 
-struct Number(f64);
+pub trait NodeEvaluate {
+    type Node: Node;
 
-impl Value for Number {}
-
-struct SplitNode;
-enum SplitOutId {
-    OutA,
-    OutB,
+    fn evaluate(node: &Self::Node, lasy: Number) -> Number;
 }
 
-impl NodeOutput for SplitNode {
-    type OutId = SplitOutId;
+#[derive(Debug)]
+pub struct SplitNode {
+    pub x: Number,
+}
 
-    fn evaluate(out_id: Self::OutId) -> impl Value {
-        match out_id {
-            SplitOutId::OutA => Number(56.5),
-            SplitOutId::OutB => Number(0.0005),
-        }
+impl Node for SplitNode {}
+
+pub struct SplitNodeOutA;
+
+impl NodeEvaluate for SplitNodeOutA {
+    type Node = SplitNode;
+
+    fn evaluate(node: &Self::Node, lasy: Number) -> Number {
+        Number(5.3)
+    }
+}
+
+pub struct SplitNodeOutB;
+
+impl NodeEvaluate for SplitNodeOutB {
+    type Node = SplitNode;
+
+    fn evaluate(node: &Self::Node, lasy: Number) -> Number {
+        Number(lasy.0 + node.x.0)
     }
 }
