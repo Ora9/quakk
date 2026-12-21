@@ -1,5 +1,9 @@
 use std::fmt::Debug;
 
+struct Graph {
+    nodes: Vec<Box<dyn Node>>,
+}
+
 pub trait ValueType: Debug {}
 pub struct ValueBox<T: ValueType>(Box<T>);
 
@@ -8,7 +12,10 @@ pub struct Number(pub f64);
 impl ValueType for Number {}
 
 pub trait Node: Debug {
-    fn evaluate<T: NodeEvaluate<Node = Self>>(&self, lasy: Number) -> Number {
+    fn evaluate<T: NodeEvaluate<Node = Self>>(&self, lasy: Number) -> Number
+    where
+        Self: Sized,
+    {
         T::evaluate(self, lasy)
     }
 }
