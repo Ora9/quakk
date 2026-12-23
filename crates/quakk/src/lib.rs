@@ -9,7 +9,9 @@ pub mod graph {
     pub struct Graph {
         vertices: HashMap<NodeId, Vertex<dyn Node>>,
 
-        // SAFETY: this number should only grow
+        // SAFETY: this value must only :
+        // - grow (`node_id.checked_increment()`)
+        // - be `None` when no nodes is inserted yet
         last_id: Option<NodeId>,
     }
 
@@ -31,6 +33,8 @@ pub mod graph {
 
         /// Create a new id (that is not already present)
         pub fn next_id(&mut self) -> NodeId {
+            // SAFETY: assume that self.last_id respect contract defined in `Graph` declaration
+            // Otherwise we might overwrite already inserted nodes
             let next_id = self
                 .last_id
                 .unwrap_or(NodeId::ZERO)
