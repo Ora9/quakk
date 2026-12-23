@@ -18,7 +18,7 @@ impl Graph {
         Self::default()
     }
 
-    pub(crate) fn insert_vertex(&mut self, vertex: Vertex<dyn Node>) -> NodeId {
+    fn insert_vertex(&mut self, vertex: Vertex<dyn Node>) -> NodeId {
         let node_id = self.next_id();
         self.vertices.insert(node_id, vertex);
 
