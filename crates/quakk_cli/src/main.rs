@@ -4,12 +4,30 @@
 //     text::{TextConstant, TextSplit},
 // };
 
-use quakk::{Node, Number, SplitNode, SplitNodeOutA};
+use quakk::{
+    Node, NodeId, Number, SplitNode, SplitNodeIn, SplitNodeOutA, TargetId,
+    graph::{Graph, Vertex},
+};
 
 fn main() -> Result<(), anyhow::Error> {
-    let split = SplitNode { x: Number(5.2) };
+    let mut graph = Graph::new();
 
-    split.evaluate::<SplitNodeOutA>(Number(0.2));
+    let split = SplitNode { x: Number(5.2) };
+    // let split_id = NodeId::new(2);
+
+    let split_b = SplitNode { x: Number(9582.5) };
+    // let split_b_id = NodeId::new(2);
+    // let target = TargetId::new(split_id, Box::new(SplitNodeIn));
+    // let split_vertex = Vertex::new(Box::new(split));
+
+    graph.insert_node(Box::new(split));
+    graph.insert_node(Box::new(split_b));
+
+    dbg!(graph);
+
+    // dbg!(target);
+
+    // split.evaluate::<SplitNodeOutA>(Number(0.2));
 
     // qk.graph_mut(|graph| {
     // let patate = graph.insert_function(FunctionDef {

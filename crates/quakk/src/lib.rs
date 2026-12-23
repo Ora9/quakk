@@ -1,19 +1,66 @@
 use std::{fmt::Debug, marker::PhantomData};
 
 pub mod graph {
-    use crate::{Node, NodeId, SourceId, TargetId, ValueType};
+    use std::collections::HashMap;
 
+    use crate::{Node, NodeId, SourceId, SplitNode, TargetId, ValueType};
+
+    #[derive(Debug, Default)]
     pub struct Graph {
-        nodes: Vec<Box<dyn Node>>,
+        vertices: HashMap<NodeId, Vertex<dyn Node>>,
+
+        // SAFETY: this number should only grow
+        last_id: Option<NodeId>,
     }
 
-    pub struct Edge<T: ValueType> {
-        source: SourceId<T>,
-        target: TargetId<T>,
+    impl Graph {
+        pub fn new() -> Self {
+            Self::default()
+        }
+
+        pub fn insert_vertex(&mut self, vertex: Vertex<dyn Node>) -> NodeId {
+            let node_id = self.next_id();
+            self.vertices.insert(node_id, vertex);
+
+            node_id
+        }
+
+        pub fn insert_node(&mut self, node: Box<dyn Node>) -> NodeId {
+            self.insert_vertex(Vertex::new(node))
+        }
+
+        /// Create a new id (that is not already present)
+        pub fn next_id(&mut self) -> NodeId {
+            let next_id = self
+                .last_id
+                .unwrap_or(NodeId::ZERO)
+                .checked_increment()
+                .expect("could not produce a new id");
+
+            self.last_id = Some(next_id);
+            next_id
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct Vertex<N: Node + ?Sized> {
+        node: Box<N>,
+        inputs: HashMap<TargetId<N>, SourceId<dyn Node>>,
+        outputs: HashMap<SourceId<N>, TargetId<dyn Node>>,
+    }
+
+    impl Vertex<dyn Node> {
+        pub fn new(node: Box<dyn Node>) -> Self {
+            Self {
+                node,
+                inputs: HashMap::new(),
+                outputs: HashMap::new(),
+            }
+        }
     }
 }
 
-pub use graph::Edge;
+// pub use graph::Edge;
 
 pub mod id {
     use std::marker::PhantomData;
@@ -26,14 +73,41 @@ pub mod id {
         id: u32,
     }
 
-    pub struct TargetId<T: ValueType> {
-        id: u32,
-        _type: PhantomData<T>,
+    impl NodeId {
+        pub(crate) const ZERO: Self = Self { id: 0 };
+
+        pub fn new(id: u32) -> Self {
+            Self { id }
+        }
+
+        #[must_use]
+        pub(crate) fn checked_increment(&self) -> Option<Self> {
+            self.id.checked_add(1).map(|id| Self { id })
+        }
     }
 
-    pub struct SourceId<T: ValueType> {
-        id: u32,
-        _type: PhantomData<T>,
+    #[derive(Debug)]
+    pub struct TargetId<N: Node + ?Sized> {
+        node_id: NodeId,
+        target_id: Box<dyn NodeInput<Node = N>>,
+    }
+
+    impl<N: Node> TargetId<N> {
+        pub fn new(node_id: NodeId, target_id: Box<dyn NodeInput<Node = N>>) -> Self {
+            Self { node_id, target_id }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct SourceId<N: Node + ?Sized> {
+        node_id: NodeId,
+        source_id: Box<dyn NodeOutput<Node = N>>,
+    }
+
+    impl<N: Node> SourceId<N> {
+        pub fn new(node_id: NodeId, source_id: Box<dyn NodeOutput<Node = N>>) -> Self {
+            Self { node_id, source_id }
+        }
     }
 }
 
