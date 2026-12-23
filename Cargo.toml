@@ -8,7 +8,7 @@ edition = "2024"
 [workspace]
 resolver = "2"
 members = [
-    "crates/quakk",
+    "crates/quakk_core",
     "crates/quakk_cli",
     # "crates/quakk_audio",
     # "crates/quakk_app"]
@@ -21,7 +21,7 @@ unused = "allow"
 # dead_code = "allow"
 
 [workspace.dependencies]
-quakk = { path = "crates/quakk" }
+quakk = { path = "crates/quakk_core" }
 # quakk_cli = { path = "crates/quakk_cli" }
 # quakk_audio = { path = "crates/quakk_audio" }
 
