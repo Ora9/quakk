@@ -18,8 +18,9 @@ pub use graph::Edge;
 pub mod id {
     use std::marker::PhantomData;
 
-    use crate::ValueType;
+    use crate::{Node, NodeOutput, ValueType, node::NodeInput};
 
+    #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
     pub struct NodeId {
         // TODO: might want to consider updating to u64 or larger ?
         id: u32,
@@ -42,6 +43,7 @@ pub mod value {
     use std::fmt::Debug;
 
     pub trait ValueType: Debug {}
+    #[derive(Debug)]
     pub struct ValueBox<T: ValueType>(Box<T>);
 
     #[derive(Debug)]
@@ -57,7 +59,7 @@ pub mod node {
     use crate::value::Number;
 
     pub trait Node: Debug {
-        fn evaluate<T: NodeEvaluate<Node = Self>>(&self, lasy: Number) -> Number
+        fn evaluate<T: NodeOutput<Node = Self>>(&self, lasy: Number) -> Number
         where
             Self: Sized,
         {
@@ -65,14 +67,24 @@ pub mod node {
         }
     }
 
-    pub trait NodeEvaluate {
+    pub trait NodeOutput: Debug {
         type Node: Node;
 
-        fn evaluate(node: &Self::Node, lasy: Number) -> Number;
+        fn evaluate(node: &Self::Node, lasy: Number) -> Number
+        where
+            Self: Sized;
+    }
+
+    pub trait NodeInput: Debug {
+        type Node: Node;
+
+        // fn mutate(node: &Self::Node);
     }
 }
 
-pub use node::{Node, NodeEvaluate};
+pub use node::{Node, NodeOutput};
+
+use crate::node::NodeInput;
 
 #[derive(Debug)]
 pub struct SplitNode {
@@ -81,9 +93,21 @@ pub struct SplitNode {
 
 impl Node for SplitNode {}
 
+#[derive(Debug)]
+pub struct SplitNodeIn;
+
+impl NodeInput for SplitNodeIn {
+    type Node = SplitNode;
+
+    // fn mutate(node: &Self::Node) {
+    //
+    // }
+}
+
+#[derive(Debug)]
 pub struct SplitNodeOutA;
 
-impl NodeEvaluate for SplitNodeOutA {
+impl NodeOutput for SplitNodeOutA {
     type Node = SplitNode;
 
     fn evaluate(node: &Self::Node, lasy: Number) -> Number {
@@ -91,9 +115,10 @@ impl NodeEvaluate for SplitNodeOutA {
     }
 }
 
+#[derive(Debug)]
 pub struct SplitNodeOutB;
 
-impl NodeEvaluate for SplitNodeOutB {
+impl NodeOutput for SplitNodeOutB {
     type Node = SplitNode;
 
     fn evaluate(node: &Self::Node, lasy: Number) -> Number {
