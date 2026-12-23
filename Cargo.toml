@@ -16,7 +16,6 @@ members = [
 default-members = ["crates/quakk_cli"]
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
 unused = "allow"
 # dead_code = "allow"
 
@@ -26,5 +25,5 @@ quakk = { path = "crates/quakk_core" }
 # quakk_audio = { path = "crates/quakk_audio" }
 
 # External dependencies
-anyhow = "1.0.100"
+# anyhow = "1.0.100"
 # thiserror = "2.0.18"

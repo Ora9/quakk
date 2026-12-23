@@ -1,7 +1,7 @@
 use std::{fmt::Debug, marker::PhantomData};
 
 pub mod graph;
-pub use graph::{Graph, Vertex};
+pub use graph::Graph;
 
 pub mod id;
 pub use id::{NodeId, SourceId, TargetId};

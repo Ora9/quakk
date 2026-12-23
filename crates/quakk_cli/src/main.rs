@@ -4,23 +4,22 @@
 //     text::{TextConstant, TextSplit},
 // };
 
-use quakk::{
-    Node, NodeId, Number, SplitNode, SplitNodeIn, SplitNodeOutA, TargetId,
-    graph::{Graph, Vertex},
-};
+use quakk::{Graph, Node, NodeId, Number, SplitNode, SplitNodeIn, SplitNodeOutA, TargetId};
 
-fn main() -> Result<(), anyhow::Error> {
+fn main() {
     let mut graph = Graph::new();
 
-    let split = SplitNode { x: Number(5.2) };
+    // let split = SplitNode { x: Number(5.2) };
     // let split_id = NodeId::new(2);
 
-    let split_b = SplitNode { x: Number(9582.5) };
     // let split_b_id = NodeId::new(2);
     // let target = TargetId::new(split_id, Box::new(SplitNodeIn));
     // let split_vertex = Vertex::new(Box::new(split));
 
-    graph.insert_node(Box::new(split));
+    // graph.insert_node(Box::new(split));
+    // graph.insert_node(Box::new(split_b));
+
+    let split_b = SplitNode { x: Number(9582.5) };
     graph.insert_node(Box::new(split_b));
 
     dbg!(graph);
@@ -106,6 +105,4 @@ fn main() -> Result<(), anyhow::Error> {
 
     // let _ = qk.fold_for("number_out");
     // dbg!(qk.fold_for("text_out"));
-
-    Ok(())
 }

@@ -13,22 +13,33 @@ pub struct Graph {
 }
 
 impl Graph {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
-    pub fn insert_vertex(&mut self, vertex: Vertex<dyn Node>) -> NodeId {
+    pub(crate) fn insert_vertex(&mut self, vertex: Vertex<dyn Node>) -> NodeId {
         let node_id = self.next_id();
         self.vertices.insert(node_id, vertex);
 
         node_id
     }
 
+    /// Insert a node in the graph, giving it a new `NodeId`. Return created `NodeId`
     pub fn insert_node(&mut self, node: Box<dyn Node>) -> NodeId {
         self.insert_vertex(Vertex::new(node))
     }
 
+    /// Return the number of node in the graph
+    pub fn len(&self) -> usize {
+        self.vertices.len()
+    }
+
     /// Create a new id (that is not already used)
+    ///
+    /// # Panics
+    /// This function will panic if the total number of node in the graph exceed the capacity of `NodeId` (`u32::MAX`)
+    #[must_use]
     pub fn next_id(&mut self) -> NodeId {
         // SAFETY: assume that self.last_id respect contract defined in `Graph` declaration
         // Otherwise we might overwrite already inserted nodes
@@ -36,7 +47,7 @@ impl Graph {
             .last_id
             .unwrap_or(NodeId::ZERO)
             .checked_increment()
-            .expect("could not produce a new id");
+            .expect("overflow occured: could not produce a new id");
 
         self.last_id = Some(next_id);
         next_id
@@ -44,13 +55,14 @@ impl Graph {
 }
 
 #[derive(Debug)]
-pub struct Vertex<N: Node + ?Sized> {
+pub(crate) struct Vertex<N: Node + ?Sized> {
     node: Box<N>,
     inputs: HashMap<TargetId<N>, SourceId<dyn Node>>,
     outputs: HashMap<SourceId<N>, TargetId<dyn Node>>,
 }
 
 impl Vertex<dyn Node> {
+    #[must_use]
     pub fn new(node: Box<dyn Node>) -> Self {
         Self {
             node,
